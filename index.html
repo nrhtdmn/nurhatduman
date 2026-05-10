@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Nurhat Duman — Android & Flutter geliştirici. Mobil uygulamalar, eğitim teknolojileri ve savunma odaklı yazılımlar.">
+<title>Nurhat Duman — Yazılım Geliştirici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080a0f;
+  --bg2:      #0d1117;
+  --bg3:      #131820;
+  --surface:  #1a2030;
+  --border:   rgba(255,255,255,0.07);
+  --accent:   #e8ff47;
+  --accent2:  #47c8ff;
+  --accent3:  #ff6b47;
+  --text:     #e8eaf0;
+  --muted:    #5a6070;
+  --mono:     'Space Mono', monospace;
+  --sans:     'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(232,255,71,0.4);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.15s, width 0.2s, height 0.2s;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* Grid overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,10,15,0.85);
+}
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--muted); }
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--bg);
+  background: var(--accent);
+  padding: 10px 20px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 60px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-text {
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(120px, 18vw, 260px);
+  color: rgba(255,255,255,0.018);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.04em;
+}
+
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-tag::before {
+  content: '';
+  display: inline-block;
+  width: 30px; height: 1px;
+  background: var(--accent);
+}
+
+.hero-name {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(52px, 8vw, 110px);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  margin-bottom: 30px;
+}
+.hero-name .line2 {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+}
+.hero-name .accent-word { color: var(--accent); }
+
+.hero-desc {
+  max-width: 520px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 48px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 16px 32px;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(232,255,71,0.25);
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 16px 32px;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hero-stats {
+  position: absolute;
+  right: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.stat {
+  text-align: right;
+}
+.stat-num {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 42px;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 40px;
+  height: 1px;
+  background: var(--muted);
+  position: relative;
+  overflow: hidden;
+}
+.scroll-line::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: var(--accent);
+  animation: scrollAnim 2s ease-in-out infinite;
+}
+@keyframes scrollAnim {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* SECTION COMMON */
+section {
+  padding: 120px 60px;
+  position: relative;
+}
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  max-width: 120px;
+}
+.section-title {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(36px, 5vw, 64px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 60px;
+}
+.section-title em {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+}
+
+/* ABOUT */
+#about {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.about-text p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: rgba(232,234,240,0.7);
+  margin-bottom: 20px;
+}
+.about-text p strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.about-highlight {
+  margin-top: 40px;
+  padding: 24px;
+  border-left: 2px solid var(--accent);
+  background: rgba(232,255,71,0.04);
+}
+.about-highlight p {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(232,234,240,0.6);
+  margin: 0;
+}
+
+.skills-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.skill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.skill-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+}
+.skill-pct {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.skill-bar {
+  height: 2px;
+  background: var(--surface);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.skill-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tech-tags {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tech-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  text-transform: uppercase;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tech-tag:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* PROJECTS */
+#projects { background: var(--bg); }
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+}
+
+.project-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.project-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-accent, var(--accent));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.project-card:hover {
+  border-color: var(--card-accent, var(--accent));
+  transform: translateY(-4px);
+  z-index: 2;
+}
+.project-card:hover::before { opacity: 0.04; }
+
+.project-card.large { grid-column: span 7; }
+.project-card.medium { grid-column: span 5; }
+.project-card.small { grid-column: span 4; }
+
+.project-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  margin-bottom: 20px;
+}
+.project-icon {
+  font-size: 32px;
+  margin-bottom: 20px;
+  display: block;
+}
+.project-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.project-card:hover .project-name { color: var(--card-accent, var(--accent)); }
+.project-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.project-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  text-transform: uppercase;
+}
+.project-links {
+  display: flex;
+  gap: 12px;
+}
+.project-link {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--card-accent, var(--accent));
+  text-decoration: none;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: gap 0.2s;
+}
+.project-link:hover { gap: 10px; }
+.project-status {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  padding: 4px 10px;
+  text-transform: uppercase;
+}
+.status-live {
+  color: #4eff9b;
+  border: 1px solid rgba(78,255,155,0.3);
+  background: rgba(78,255,155,0.06);
+}
+.status-beta {
+  color: var(--accent2);
+  border: 1px solid rgba(71,200,255,0.3);
+  background: rgba(71,200,255,0.06);
+}
+.status-wip {
+  color: var(--accent3);
+  border: 1px solid rgba(255,107,71,0.3);
+  background: rgba(255,107,71,0.06);
+}
+
+/* WIP - Ongoing projects */
+#ongoing { background: var(--bg2); border-top: 1px solid var(--border); }
+.ongoing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ongoing-item {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 40px;
+  padding: 28px 40px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, background 0.2s;
+  cursor: default;
+}
+.ongoing-item:hover {
+  border-color: rgba(255,255,255,0.12);
+  background: var(--surface);
+}
+.ongoing-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.ongoing-info { display: flex; flex-direction: column; gap: 6px; }
+.ongoing-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.ongoing-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ongoing-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 140px;
+}
+.progress-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+.progress-bar {
+  width: 120px; height: 2px;
+  background: var(--surface);
+  border-radius: 1px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* BLOG / YAZILAR */
+#blog { background: var(--bg); }
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.blog-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 36px;
+  transition: border-color 0.3s, transform 0.2s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.blog-card::after {
+  content: '→';
+  position: absolute;
+  bottom: 36px;
+  right: 36px;
+  font-size: 20px;
+  color: var(--muted);
+  transition: color 0.2s, right 0.2s;
+}
+.blog-card:hover {
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-2px);
+}
+.blog-card:hover::after {
+  color: var(--accent);
+  right: 28px;
+}
+.blog-date {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.blog-category {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  border: 1px solid rgba(232,255,71,0.3);
+  padding: 3px 8px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.blog-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+.blog-excerpt {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  padding-right: 30px;
+}
+.blog-more {
+  text-align: center;
+  margin-top: 40px;
+}
+
+/* CONTACT */
+#contact {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.contact-info h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(36px, 4vw, 56px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 24px;
+}
+.contact-info h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.contact-info p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 40px;
+}
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.2s, color 0.2s;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.contact-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.contact-link-icon { font-size: 16px; }
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-group label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 14px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+  resize: vertical;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+}
+.form-group select { cursor: pointer; }
+.form-group select option { background: var(--bg3); }
+.form-submit {
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: none;
+  padding: 18px 32px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+  align-self: flex-start;
+}
+.form-submit:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+/* FOOTER */
+footer {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 40px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-logo {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer-logo span { color: var(--accent); }
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+.footer-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--accent); }
+
+/* ANIMATIONS */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* FLOATING BADGE */
+.badge-available {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(78,255,155,0.08);
+  border: 1px solid rgba(78,255,155,0.2);
+  padding: 8px 16px;
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #4eff9b;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.badge-dot {
+  width: 6px; height: 6px;
+  background: #4eff9b;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* TICKER */
+.ticker {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 12px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 1px solid rgba(0,0,0,0.1);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+.ticker-inner {
+  display: inline-flex;
+  gap: 0;
+  animation: ticker 30s linear infinite;
+}
+.ticker-item {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0 40px;
+}
+.ticker-sep {
+  color: rgba(0,0,0,0.3);
+}
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 100px 24px 60px; }
+  .hero-stats { display: none; }
+  .hero-bg-text { font-size: 80px; }
+  section { padding: 80px 24px; }
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card.large,
+  .project-card.medium,
+  .project-card.small { grid-column: span 1; }
+  .blog-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .ongoing-item { grid-template-columns: 1fr; gap: 16px; }
+  .ongoing-progress { align-items: flex-start; }
+  footer { flex-direction: column; gap: 20px; text-align: center; }
+  .footer-links { flex-wrap: wrap; justify-content: center; }
+  .hero-name { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="#hero" class="nav-logo">ND<span>.dev</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">Hakkımda</a></li>
+    <li><a href="#projects">Projeler</a></li>
+    <li><a href="#ongoing">Devam Eden</a></li>
+    <li><a href="#blog">Yazılar</a></li>
+    <li><a href="#contact">İletişim</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">İletişime Geç →</a>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg-text">BUILD</div>
+  <div>
+    <div class="badge-available">
+      <div class="badge-dot"></div>
+      Yeni projelere açık
+    </div>
+    <div class="hero-tag">Android & Flutter Geliştirici</div>
+    <h1 class="hero-name">
+      Nurhat<br>
+      <span class="line2">Duman</span>
+    </h1>
+    <p class="hero-desc">
+      Mobil uygulamalar, eğitim teknolojileri ve savunma odaklı yazılımlar geliştiriyorum.
+      Karmaşık problemleri sade, kullanılabilir ürünlere dönüştürüyorum.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">Projeleri Gör →</a>
+      <a href="https://github.com/nrhtdmn" target="_blank" class="btn-secondary">GitHub ↗</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">8+</div>
+      <div class="stat-label">Tamamlanan<br>Proje</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Aktif<br>Ürün</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Yıl<br>Deneyim</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Aşağı kaydır
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Flutter <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Android <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Firebase <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Python <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">GPS & Harita <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Offline First <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">MGRS / UTM <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">EdTech <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Flutter <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Android <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Firebase <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Python <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">GPS & Harita <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Offline First <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">MGRS / UTM <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">EdTech <span class="ticker-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="section-label">01 — Hakkımda</div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <h2 class="section-title">Kod yazıyorum,<br><em>ürün yapıyorum.</em></h2>
+      <p>
+        Flutter ve Android ekosisteminde <strong>5+ yıl deneyimli</strong> bir yazılım geliştiriciyim.
+        Yalnızca uygulama değil — gerçek problemleri çözen, kullanıcı hayatına değen ürünler
+        tasarlamayı ve geliştirmeyi seviyorum.
+      </p>
+      <p>
+        Özellikle <strong>offline-first mimari</strong>, GPS/harita entegrasyonları,
+        eğitim teknolojileri ve saha uygulamaları konularında uzmanlaştım.
+        Askeri standartlarda koordinat sistemleri (MGRS, UTM) ile çalışma konusunda
+        Türkiye'de neredeyse özgün bir deneyimim var.
+      </p>
+      <p>
+        Şu an aktif olarak birden fazla proje geliştiriyorum:
+        taktik harita navigasyonu, aile güvenliği, dil öğrenme ve içerik üretim araçları.
+      </p>
+      <div class="about-highlight">
+        <p>
+          "Bir uygulamanın başarısı kullandığı teknoloji değil, çözdüğü problem
+          ve kullanıcıya kazandırdığı zamandır."
+        </p>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="skills-grid">
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">Flutter / Dart</span>
+            <span class="skill-pct">95%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="95"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">Android (Kotlin/Java)</span>
+            <span class="skill-pct">85%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="85"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">Firebase (Auth, Firestore, Storage)</span>
+            <span class="skill-pct">90%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="90"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">Python</span>
+            <span class="skill-pct">75%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="75"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">HTML / CSS / JS</span>
+            <span class="skill-pct">80%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="80"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-header">
+            <span class="skill-name">GPS / GIS / Harita Sistemleri</span>
+            <span class="skill-pct">88%</span>
+          </div>
+          <div class="skill-bar"><div class="skill-fill" data-pct="88"></div></div>
+        </div>
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">Riverpod</span>
+        <span class="tech-tag">SQLite</span>
+        <span class="tech-tag">MBTiles</span>
+        <span class="tech-tag">GeoPackage</span>
+        <span class="tech-tag">MGRS</span>
+        <span class="tech-tag">Next.js</span>
+        <span class="tech-tag">Clean Arch</span>
+        <span class="tech-tag">GPX</span>
+        <span class="tech-tag">Rest API</span>
+        <span class="tech-tag">Google Maps</span>
+        <span class="tech-tag">Cloudflare</span>
+        <span class="tech-tag">GitHub Actions</span>
+        <span class="tech-tag">SRS / SM-2</span>
+        <span class="tech-tag">PWA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="section-label">02 — Projeler</div>
+  <h2 class="section-title">Geliştirdiğim<br><em>Ürünler</em></h2>
+
+  <div class="projects-grid">
+
+    <!-- TacMap - Large -->
+    <a href="#" class="project-card large reveal" style="--card-accent: #47c8ff;">
+      <div class="project-status status-beta">Beta</div>
+      <div class="project-num">01</div>
+      <span class="project-icon">🗺️</span>
+      <div class="project-name">TacMap</div>
+      <p class="project-desc">
+        Tam offline çalışan taktik GPS navigasyon uygulaması. MBTiles, GeoPackage
+        ve GeoTIFF harita formatlarını destekler. MGRS/UTM koordinat sistemleri,
+        pafta indeksi tespiti, GPX import/export, rota kaydı ve yakınlık uyarıları.
+        Askeri ve saha kullanımı için optimize edilmiştir.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">Flutter</span>
+        <span class="project-tag">Offline GPS</span>
+        <span class="project-tag">MGRS/UTM</span>
+        <span class="project-tag">SQLite</span>
+        <span class="project-tag">MBTiles</span>
+        <span class="project-tag">Clean Architecture</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">Detaylı İncele →</span>
+      </div>
+    </a>
+
+    <!-- Prompter Pro - Medium -->
+    <a href="#" class="project-card medium reveal reveal-delay-1" style="--card-accent: #e8ff47;">
+      <div class="project-status status-live">Satışta</div>
+      <div class="project-num">02</div>
+      <span class="project-icon">🎬</span>
+      <div class="project-name">Prompter Pro</div>
+      <p class="project-desc">
+        İçerik üreticileri için geliştirilmiş profesyonel Android teleprompter uygulaması.
+        Video kaydı, kamera overlay, ayna modu, ayarlanabilir hız ve renk temaları.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">Flutter</span>
+        <span class="project-tag">Android</span>
+        <span class="project-tag">Video Record</span>
+        <span class="project-tag">Camera</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">İndir →</span>
+        <span class="project-link">Demo →</span>
+      </div>
+    </a>
+
+    <!-- YunancaOkulu - Medium -->
+    <a href="https://yunancaokulu.com" target="_blank" class="project-card medium reveal" style="--card-accent: #ff6b47;">
+      <div class="project-status status-live">Canlı</div>
+      <div class="project-num">03</div>
+      <span class="project-icon">🇬🇷</span>
+      <div class="project-name">YunancaOkulu</div>
+      <p class="project-desc">
+        Türk kullanıcılara yönelik Yunanca öğrenme platformu. Öğrenci kaydı,
+        ödevler, sınavlar ve ödeme sistemiyle tam özellikli LMS.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">Next.js</span>
+        <span class="project-tag">Firebase</span>
+        <span class="project-tag">LMS</span>
+        <span class="project-tag">EdTech</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">Siteyi Ziyaret Et →</span>
+      </div>
+    </a>
+
+    <!-- Aile Takip - Large -->
+    <a href="#" class="project-card large reveal reveal-delay-2" style="--card-accent: #ff6b47;">
+      <div class="project-status status-beta">Beta</div>
+      <div class="project-num">04</div>
+      <span class="project-icon">👨‍👩‍👧‍👦</span>
+      <div class="project-name">Aile Takip</div>
+      <p class="project-desc">
+        İki uygulamalı aile güvenlik sistemi (ebeveyn + çocuk). Canlı konum takibi,
+        SOS butonu, geofence bölge uyarıları, ekran kullanım istatistikleri
+        ve Firebase gerçek zamanlı backend entegrasyonu.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">Flutter</span>
+        <span class="project-tag">Firebase</span>
+        <span class="project-tag">Google Maps</span>
+        <span class="project-tag">Geofencing</span>
+        <span class="project-tag">UsageStats API</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">Detaylı İncele →</span>
+      </div>
+    </a>
+
+    <!-- DepoSay -->
+    <a href="#" class="project-card small reveal" style="--card-accent: #c8a0ff;">
+      <div class="project-status status-live">Satışta</div>
+      <div class="project-num">05</div>
+      <span class="project-icon">📦</span>
+      <div class="project-name">DepoSay</div>
+      <p class="project-desc">
+        Offline depo yönetim sistemi. Barkod tarama, zimmet takibi, Excel dışa aktarma, PIN kilit ve kiosk modu.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">Flutter</span>
+        <span class="project-tag">Barcode</span>
+        <span class="project-tag">Offline</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">İncele →</span>
+      </div>
+    </a>
+
+    <!-- DmnTV -->
+    <a href="https://nrhtdmn.github.io/dmn-tv/" target="_blank" class="project-card small reveal reveal-delay-1" style="--card-accent: #ff47a0;">
+      <div class="project-status status-live">Canlı</div>
+      <div class="project-num">06</div>
+      <span class="project-icon">📺</span>
+      <div class="project-name">DmnTV</div>
+      <p class="project-desc">
+        Çocuklar için günlük programlı web TV uygulaması. YouTube/Dailymotion entegrasyonlu.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">HTML/JS</span>
+        <span class="project-tag">YouTube API</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">Ziyaret Et →</span>
+      </div>
+    </a>
+
+    <!-- Kelime PWA -->
+    <a href="#" class="project-card small reveal reveal-delay-2" style="--card-accent: #47ff9b;">
+      <div class="project-status status-live">Canlı</div>
+      <div class="project-num">07</div>
+      <span class="project-icon">📚</span>
+      <div class="project-name">Kelime PWA</div>
+      <p class="project-desc">
+        Yunanca & İngilizce kelime öğrenme PWA. SRS (SM-2 algoritması), Firebase sync, 3 aşamalı öğrenme.
+      </p>
+      <div class="project-tags">
+        <span class="project-tag">PWA</span>
+        <span class="project-tag">SRS / SM-2</span>
+        <span class="project-tag">Firebase</span>
+      </div>
+      <div class="project-links">
+        <span class="project-link">Dene →</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- Ongoing -->
+<section id="ongoing">
+  <div class="section-label">03 — Devam Eden Projeler</div>
+  <h2 class="section-title">Yapım<br><em>Aşamasında</em></h2>
+
+  <div class="ongoing-list">
+
+    <div class="ongoing-item reveal">
+      <div class="ongoing-num">01</div>
+      <div class="ongoing-info">
+        <div class="ongoing-name">TacMap v2.0 — HGK Pafta Entegrasyonu</div>
+        <div class="ongoing-desc">
+          GPS koordinatlarından Türkiye HGK/HGM topografik harita paftasını otomatik tespiti.
+          25K, 50K, 100K, 250K ölçekli paftalara tam destek. Offline çalışma.
+        </div>
+      </div>
+      <div class="ongoing-progress">
+        <div class="progress-pct">75%</div>
+        <div class="progress-bar"><div class="progress-fill" data-pct="75"></div></div>
+      </div>
+    </div>
+
+    <div class="ongoing-item reveal reveal-delay-1">
+      <div class="ongoing-num">02</div>
+      <div class="ongoing-info">
+        <div class="ongoing-name">LibraHane — Aile Kütüphane Sistemi</div>
+        <div class="ongoing-desc">
+          Yapay zeka destekli kitap tanıma, QR/barkod yazdırma, aile okuma takibi.
+          Next.js + Firebase PWA olarak geliştirilmekte.
+        </div>
+      </div>
+      <div class="ongoing-progress">
+        <div class="progress-pct">35%</div>
+        <div class="progress-bar"><div class="progress-fill" data-pct="35"></div></div>
+      </div>
+    </div>
+
+    <div class="ongoing-item reveal reveal-delay-2">
+      <div class="ongoing-num">03</div>
+      <div class="ongoing-info">
+        <div class="ongoing-name">Yunanca Akıllı Okuyucu</div>
+        <div class="ongoing-desc">
+          Yunanca metin okuma asistanı. TTS, kelime kartları, PDF/URL input, quiz modları.
+          Firebase Auth ile premium üyelik sistemi.
+        </div>
+      </div>
+      <div class="ongoing-progress">
+        <div class="progress-pct">60%</div>
+        <div class="progress-bar"><div class="progress-fill" data-pct="60"></div></div>
+      </div>
+    </div>
+
+    <div class="ongoing-item reveal reveal-delay-3">
+      <div class="ongoing-num">04</div>
+      <div class="ongoing-info">
+        <div class="ongoing-name">Niko — AI Sesli Asistan UI Kit</div>
+        <div class="ongoing-desc">
+          Dizi prodüksiyonlarından ilham alan, satışa hazır AI asistan arayüzü.
+          Flutter + Web bileşeni. Ses reaktif animasyon, çoklu renk temaları.
+        </div>
+      </div>
+      <div class="ongoing-progress">
+        <div class="progress-pct">80%</div>
+        <div class="progress-bar"><div class="progress-fill" data-pct="80"></div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Blog -->
+<section id="blog">
+  <div class="section-label">04 — Yazılar</div>
+  <h2 class="section-title">Düşünceler &<br><em>Notlar</em></h2>
+
+  <div class="blog-grid">
+
+    <a href="#" class="blog-card reveal">
+      <div class="blog-date">12 Mayıs 2025</div>
+      <span class="blog-category">Flutter</span>
+      <div class="blog-title">Offline-First Uygulama Mimarisi: Saha Koşullarında Güvenilirlik</div>
+      <p class="blog-excerpt">
+        İnternet bağlantısının olmadığı ortamlarda çalışan uygulamalar geliştirirken
+        öğrendiğim mimari kararlar ve SQLite + Riverpod kombinasyonunun gücü.
+      </p>
+    </a>
+
+    <a href="#" class="blog-card reveal reveal-delay-1">
+      <div class="blog-date">3 Nisan 2025</div>
+      <span class="blog-category">GPS / GIS</span>
+      <div class="blog-title">MGRS Koordinat Sistemi Flutter'da Nasıl Çalışır?</div>
+      <p class="blog-excerpt">
+        Askeri grid referans sistemi nedir, WGS84'ten MGRS'e dönüşüm algoritması
+        nasıl çalışır ve Flutter'da sıfırdan nasıl implementasyon yapılır.
+      </p>
+    </a>
+
+    <a href="#" class="blog-card reveal reveal-delay-2">
+      <div class="blog-date">18 Mart 2025</div>
+      <span class="blog-category">EdTech</span>
+      <div class="blog-title">SM-2 Algoritması ile Kelime Öğrenme Uygulaması Yapımı</div>
+      <p class="blog-excerpt">
+        Spaced Repetition (aralıklı tekrar) nedir, SM-2 algoritması nasıl çalışır
+        ve Firebase ile senkronize bir SRS sistemi nasıl kurulur.
+      </p>
+    </a>
+
+    <a href="#" class="blog-card reveal">
+      <div class="blog-date">5 Şubat 2025</div>
+      <span class="blog-category">Mobil</span>
+      <div class="blog-title">Flutter'da Canvas ile Ses Reaktif Animasyon Yapımı</div>
+      <p class="blog-excerpt">
+        CustomPainter ile gerçek zamanlı ses seviyesine tepki veren, organik hareketli
+        blob animasyonu. Web Audio API karşılaştırmalı yaklaşımlar.
+      </p>
+    </a>
+
+    <a href="#" class="blog-card reveal reveal-delay-1">
+      <div class="blog-date">20 Ocak 2025</div>
+      <span class="blog-category">Girişim</span>
+      <div class="blog-title">Bağımsız Geliştirici Olarak Yurt Dışına Yazılım Satmak</div>
+      <p class="blog-excerpt">
+        CodeCanyon, Gumroad, Lemon Squeezy platformlarında deneyimlerim.
+        Vergi, fatura, ödeme alma ve pazarlama notları.
+      </p>
+    </a>
+
+    <a href="#" class="blog-card reveal reveal-delay-2">
+      <div class="blog-date">8 Ocak 2025</div>
+      <span class="blog-category">Yunanca</span>
+      <div class="blog-title">Türkçe Konuşanlar İçin Yunanca Öğrenme Stratejileri</div>
+      <p class="blog-excerpt">
+        İki dil arasındaki morfolojik benzerlikler, alıntı kelimeler ve
+        aralıklı tekrar yöntemiyle dil öğrenmeyi hızlandıran pratik teknikler.
+      </p>
+    </a>
+
+  </div>
+  <div class="blog-more reveal">
+    <a href="#" class="btn-secondary">Tüm Yazıları Gör →</a>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-label">05 — İletişim</div>
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="contact-info">
+        <h2>Bir fikrin<br>mi var? <em>Konuşalım.</em></h2>
+        <p>
+          Yeni projeler, iş birlikleri veya sadece bir merhaba için
+          benimle iletişime geçebilirsiniz. Genellikle 24 saat içinde yanıt veririm.
+        </p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:nurhat@example.com" class="contact-link">
+          <span>✉ E-posta</span>
+          <span class="contact-link-icon">→</span>
+        </a>
+        <a href="https://github.com/nrhtdmn" target="_blank" class="contact-link">
+          <span>⌥ GitHub</span>
+          <span class="contact-link-icon">↗</span>
+        </a>
+        <a href="https://instagram.com" target="_blank" class="contact-link">
+          <span>◎ Instagram</span>
+          <span class="contact-link-icon">↗</span>
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="contact-link">
+          <span>⊡ LinkedIn</span>
+          <span class="contact-link-icon">↗</span>
+        </a>
+        <a href="https://bionluk.com" target="_blank" class="contact-link">
+          <span>◈ Bionluk</span>
+          <span class="contact-link-icon">↗</span>
+        </a>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <form class="contact-form" onsubmit="handleForm(event)">
+        <div class="form-group">
+          <label>Ad Soyad</label>
+          <input type="text" placeholder="Adınız Soyadınız">
+        </div>
+        <div class="form-group">
+          <label>E-posta</label>
+          <input type="email" placeholder="ornek@email.com">
+        </div>
+        <div class="form-group">
+          <label>Konu</label>
+          <select>
+            <option value="">— Seçiniz —</option>
+            <option>Proje İş Birliği</option>
+            <option>Uygulama Satın Alma</option>
+            <option>Freelance Teklifi</option>
+            <option>Genel Soru</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mesaj</label>
+          <textarea rows="5" placeholder="Merhaba, ..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Mesaj Gönder →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">ND<span>.dev</span> — Nurhat Duman</div>
+  <div class="footer-copy">© 2025 Tüm hakları saklıdır.</div>
+  <div class="footer-links">
+    <a href="https://github.com/nrhtdmn" target="_blank">GitHub</a>
+    <a href="#projects">Projeler</a>
+    <a href="#blog">Yazılar</a>
+    <a href="#contact">İletişim</a>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  rx += (mx - rx - 16) * 0.12;
+  ry += (my - ry - 16) * 0.12;
+  ring.style.transform = `translate(${rx}px, ${ry}px)`;
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '48px';
+    ring.style.height = '48px';
+    ring.style.borderColor = 'rgba(232,255,71,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '32px';
+    ring.style.height = '32px';
+    ring.style.borderColor = 'rgba(232,255,71,0.4)';
+  });
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate skill bars
+      e.target.querySelectorAll('.skill-fill').forEach(bar => {
+        bar.style.width = bar.dataset.pct + '%';
+      });
+      // Animate progress bars
+      e.target.querySelectorAll('.progress-fill').forEach(bar => {
+        bar.style.width = bar.dataset.pct + '%';
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Also observe parent containers for bars
+document.querySelectorAll('.about-grid, .ongoing-list').forEach(el => {
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-fill, .progress-fill').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+  barObs.observe(el);
+});
+
+// Smooth nav active state
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) cur = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === `#${cur}` ? 'var(--accent)' : '';
+  });
+});
+
+// Form handler
+function handleForm(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.form-submit');
+  btn.textContent = 'Gönderildi ✓';
+  btn.style.background = '#4eff9b';
+  setTimeout(() => {
+    btn.textContent = 'Mesaj Gönder →';
+    btn.style.background = '';
+    e.target.reset();
+  }, 3000);
+}
+
+// Nav logo animation on load
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelector('.hero-name').style.opacity = '0';
+  document.querySelector('.hero-name').style.transform = 'translateY(40px)';
+  setTimeout(() => {
+    document.querySelector('.hero-name').style.transition = 'all 0.9s cubic-bezier(0.23, 1, 0.32, 1)';
+    document.querySelector('.hero-name').style.opacity = '1';
+    document.querySelector('.hero-name').style.transform = 'translateY(0)';
+  }, 100);
+});
+</script>
+</body>
+</html>
